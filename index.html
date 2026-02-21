@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        transition: 0.3s;
+    }
+
+    body.light {
+        background: #f5f6fa;
+        color: #222;
+    }
+
+    .container {
+        width: 400px;
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .timer {
+        text-align: center;
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .progress {
+        height: 8px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: #00ffcc;
+        transition: width 1s linear;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .start { background: #00c853; color: white; }
+    .pause { background: #ffab00; }
+    .reset { background: #d50000; color: white; }
+
+    .todo {
+        margin-top: 20px;
+    }
+
+    .todo input {
+        width: 75%;
+        padding: 8px;
+        border-radius: 8px;
+        border: none;
+    }
+
+    .todo button {
+        width: 22%;
+        background: #2979ff;
+        color: white;
+    }
+
+    ul {
+        list-style: none;
+        margin-top: 10px;
+    }
+
+    li {
+        padding: 8px;
+        margin-top: 5px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    li span {
+        cursor: pointer;
+    }
+
+    .theme-toggle {
+        margin-top: 15px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 FocusFlow</h1>
+
+    <div class="timer" id="timer">25:00</div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="start" onclick="startTimer()">Start</button>
+        <button class="pause" onclick="pauseTimer()">Pause</button>
+        <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="todo">
+        <input type="text" id="taskInput" placeholder="Нова задача...">
+        <button onclick="addTask()">+</button>
+        <ul id="taskList"></ul>
+    </div>
+
+    <div class="theme-toggle" onclick="toggleTheme()">
+        🌙 Змінити тему
+    </div>
+</div>
+
+<script>
+let time = 1500;
+let totalTime = 1500;
+let timerInterval = null;
+
+const timerDisplay = document.getElementById("timer");
+const progressBar = document.getElementById("progressBar");
+
+function updateDisplay() {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    timerDisplay.textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    let progress = ((totalTime - time) / totalTime) * 100;
+    progressBar.style.width = progress + "%";
+}
+
+function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+        if (time > 0) {
+            time--;
+            updateDisplay();
+        } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            alert("Час вийшов! 🎉");
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    time = totalTime;
+    updateDisplay();
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    if (!input.value.trim()) return;
+
+    const li = document.createElement("li");
+    li.innerHTML = `<span onclick="this.parentElement.remove()">${input.value}</span>`;
+    document.getElementById("taskList").appendChild(li);
+
+    saveTasks();
+    input.value = "";
+}
+
+function saveTasks() {
+    const tasks = [];
+    document.querySelectorAll("#taskList li span").forEach(task => {
+        tasks.push(task.textContent);
+    });
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function loadTasks() {
+    const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span onclick="this.parentElement.remove()">${task}</span>`;
+        document.getElementById("taskList").appendChild(li);
+    });
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+updateDisplay();
+loadTasks();
+</script>
+
+</body>
+</html>
